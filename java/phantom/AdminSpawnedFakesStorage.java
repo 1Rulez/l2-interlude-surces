@@ -6,10 +6,15 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Logger;
 
 import com.l2jmega.commons.concurrent.ThreadPool;
+import com.l2jmega.gameserver.instancemanager.VoteZone;
 
 import phantom.ai.shop.PrivateStoreBuyAI;
 import phantom.ai.shop.PrivateStoreSellAI;
@@ -147,14 +152,28 @@ public class AdminSpawnedFakesStorage {
    }
    private static final Logger _log = Logger.getLogger(AdminSpawnedFakesStorage.class.getName());
    private static final String FILE_PATH = "./config/custom/phantom/AdminSpawnedFakes.txt";
+   private static final AtomicLong _spawnGeneration = new AtomicLong();
 
-   public static void save(String type, int x, int y, int z) {
+   public static synchronized void save(String type, int x, int y, int z) {
       if (!FakePlayerConfig.SAVE_ADMIN_SPAWNED_FAKES)
          return;
       if (isPersistentClanType(type))
          return;
+      final String newLine = type + "," + x + "," + y + "," + z;
+      final File f = new File(FILE_PATH);
+      if (f.exists() && f.length() > 0) {
+         try (BufferedReader r = new BufferedReader(new FileReader(f))) {
+            String line;
+            while ((line = r.readLine()) != null) {
+               if (line.trim().equalsIgnoreCase(newLine))
+                  return;
+            }
+         } catch (Exception e) {
+            _log.warning("[AdminSpawnedFakes] Failed to check duplicate before save: " + e.getMessage());
+         }
+      }
       try (BufferedWriter w = new BufferedWriter(new FileWriter(FILE_PATH, true))) {
-         w.write(type + "," + x + "," + y + "," + z);
+         w.write(newLine);
          w.newLine();
       } catch (Exception e) {
          _log.warning("[AdminSpawnedFakes] Failed to save: " + e.getMessage());
@@ -162,12 +181,16 @@ public class AdminSpawnedFakesStorage {
    }
 
    public static void loadAndSpawn() {
-      List<String> lines = readStoredLines();
+      final List<String> lines = readStoredLines();
       if (lines.isEmpty())
          return;
 
+      final long generation = _spawnGeneration.incrementAndGet();
       int count = 0;
+      int skipped = 0;
       for (String line : lines) {
+         if (_spawnGeneration.get() != generation)
+            return;
          String[] parts = line.split(",");
          if (parts.length < 4)
             continue;
@@ -180,6 +203,10 @@ public class AdminSpawnedFakesStorage {
          } catch (NumberFormatException e) {
             continue;
          }
+         if (VoteZone.isActiveVoteZoneFakeCapReachedAt(x, y, z)) {
+            skipped++;
+            continue;
+         }
          try {
             FakePlayer fake = spawnByType(type, x, y, z);
             if (fake != null)
@@ -188,8 +215,8 @@ public class AdminSpawnedFakesStorage {
             _log.warning("[AdminSpawnedFakes] Failed to spawn " + type + " at " + x + "," + y + "," + z + ": " + e.getMessage());
          }
       }
-      if (count > 0)
-         _log.info("[AdminSpawnedFakes] Loaded and spawned " + count + " fake(s).");
+      if (count > 0 || skipped > 0)
+         _log.info("[AdminSpawnedFakes] Loaded and spawned " + count + " fake(s)." + (skipped > 0 ? " Skipped " + skipped + " (VoteZone fake cap reached)." : ""));
    }
 
    public static void loadAndSpawnGradual(int batchSize, long intervalMs) {
@@ -199,14 +226,20 @@ public class AdminSpawnedFakesStorage {
 
       final int safeBatch = Math.max(1, batchSize);
       final long safeInterval = Math.max(200L, intervalMs);
-      spawnBatch(lines, 0, safeBatch, safeInterval, 0);
+      final long generation = _spawnGeneration.incrementAndGet();
+      spawnBatch(lines, 0, safeBatch, safeInterval, 0, 0, generation);
    }
 
-   private static void spawnBatch(List<String> lines, int fromIndex, int batchSize, long intervalMs, int totalSpawned) {
+   private static void spawnBatch(List<String> lines, int fromIndex, int batchSize, long intervalMs, int totalSpawned, int totalSkipped, long generation) {
+      if (_spawnGeneration.get() != generation)
+         return;
       int spawnedInThisBatch = 0;
+      int skippedInThisBatch = 0;
       int toIndex = Math.min(lines.size(), fromIndex + batchSize);
 
       for (int i = fromIndex; i < toIndex; i++) {
+         if (_spawnGeneration.get() != generation)
+            return;
          String line = lines.get(i);
          String[] parts = line.split(",");
          if (parts.length < 4)
@@ -221,6 +254,10 @@ public class AdminSpawnedFakesStorage {
          } catch (NumberFormatException e) {
             continue;
          }
+         if (VoteZone.isActiveVoteZoneFakeCapReachedAt(x, y, z)) {
+            skippedInThisBatch++;
+            continue;
+         }
 
          try {
             FakePlayer fake = spawnByType(type, x, y, z);
@@ -232,10 +269,11 @@ public class AdminSpawnedFakesStorage {
       }
 
       final int nextTotal = totalSpawned + spawnedInThisBatch;
+      final int nextSkipped = totalSkipped + skippedInThisBatch;
       if (toIndex < lines.size()) {
-         ThreadPool.schedule(() -> spawnBatch(lines, toIndex, batchSize, intervalMs, nextTotal), intervalMs);
-      } else if (nextTotal > 0) {
-         _log.info("[AdminSpawnedFakes] Loaded and spawned " + nextTotal + " fake(s) in startup batches.");
+         ThreadPool.schedule(() -> spawnBatch(lines, toIndex, batchSize, intervalMs, nextTotal, nextSkipped, generation), intervalMs);
+      } else if (nextTotal > 0 || nextSkipped > 0) {
+         _log.info("[AdminSpawnedFakes] Loaded and spawned " + nextTotal + " fake(s) in startup batches." + (nextSkipped > 0 ? " Skipped " + nextSkipped + " (VoteZone fake cap reached)." : ""));
       }
    }
 
@@ -245,6 +283,7 @@ public class AdminSpawnedFakesStorage {
          return java.util.Collections.emptyList();
 
       List<String> lines = new ArrayList<>();
+      Set<String> seen = new HashSet<>();
       boolean sanitized = false;
       try (BufferedReader r = new BufferedReader(new FileReader(f))) {
          String line;
@@ -252,6 +291,11 @@ public class AdminSpawnedFakesStorage {
             line = line.trim();
             if (!line.isEmpty() && !line.startsWith("#")) {
                if (isPersistentClanTypeLine(line)) {
+                  sanitized = true;
+                  continue;
+               }
+               final String key = line.toLowerCase(Locale.ROOT);
+               if (!seen.add(key)) {
                   sanitized = true;
                   continue;
                }

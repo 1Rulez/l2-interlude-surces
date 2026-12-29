@@ -9,9 +9,12 @@ import com.l2jmega.Config;
 import com.l2jmega.commons.random.Rnd;
 import com.l2jmega.gameserver.data.cache.HtmCache;
 import com.l2jmega.gameserver.data.xml.TeleportLocationData;
+import com.l2jmega.gameserver.instancemanager.VoteZone;
 import com.l2jmega.gameserver.model.actor.instance.Gatekeeper;
 import com.l2jmega.gameserver.model.actor.instance.Player;
 import com.l2jmega.gameserver.model.location.TeleportLocation;
+
+import phantom.FakePlayer;
 
 public final class FakeGatekeeperTeleportSupport
 {
@@ -86,12 +89,18 @@ public final class FakeGatekeeperTeleportSupport
 		if (location == null)
 			return false;
 
+		if (player instanceof FakePlayer && VoteZone.isActiveVoteZoneFakeCapReachedAt(location.getX(), location.getY(), location.getZ()))
+			return false;
+
 		player.teleToLocation(location, 0);
 		return true;
 	}
 
 	private static boolean useSpecialCommand(Player player, Gatekeeper gatekeeper, String command)
 	{
+		if ("vote_zone".equals(command) && player instanceof FakePlayer && VoteZone.isActiveVoteZoneFakeCapReached())
+			return false;
+
 		if ("tele_tournament".equals(command))
 		{
 			if (player.isOlympiadProtection())

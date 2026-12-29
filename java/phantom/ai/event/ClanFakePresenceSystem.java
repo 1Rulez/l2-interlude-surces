@@ -15,6 +15,7 @@ import com.l2jmega.commons.concurrent.ThreadPool;
 import com.l2jmega.commons.random.Rnd;
 import com.l2jmega.gameserver.data.MapRegionTable;
 import com.l2jmega.gameserver.instancemanager.CastleManager;
+import com.l2jmega.gameserver.instancemanager.VoteZone;
 import com.l2jmega.gameserver.model.World;
 import com.l2jmega.gameserver.model.actor.instance.Player;
 import com.l2jmega.gameserver.model.zone.type.L2TownZone;
@@ -128,21 +129,26 @@ public final class ClanFakePresenceSystem {
       }
       final FakePlayer fake = (FakePlayer) restored;
       final boolean idleCity = isIdleCityClanFake(fake);
+      final int savedX = fake.getPosition().getX();
+      final int savedY = fake.getPosition().getY();
+      final int savedZ = fake.getPosition().getZ();
+      final boolean redirectToGiran = !idleCity && VoteZone.isActiveVoteZoneFakeCapReachedAt(savedX, savedY, savedZ);
+      final boolean useGiranSpawn = idleCity || redirectToGiran;
       final int x;
       final int y;
       final int z;
-      if (idleCity) {
+      if (useGiranSpawn) {
          final Location loc = randomGiranClanRestoreSpawn();
          x = loc.getX();
          y = loc.getY();
          z = loc.getZ();
       } else {
-         x = fake.getPosition().getX();
-         y = fake.getPosition().getY();
-         z = fake.getPosition().getZ();
+         x = savedX;
+         y = savedY;
+         z = savedZ;
       }
       final FakePlayer spawned = FakePlayerManager.spawnRestoredFakeIntoWorld(fake, x, y, z);
-      if (spawned != null && idleCity) {
+      if (spawned != null && useGiranSpawn) {
          spawned.setFakeAi(new GiranWalkerAI(spawned));
       }
       return spawned;

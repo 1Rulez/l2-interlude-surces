@@ -24,6 +24,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -32,12 +34,17 @@ import com.l2jmega.commons.concurrent.ThreadPool;
 import com.l2jmega.Config;
 import com.l2jmega.L2DatabaseFactory;
 import com.l2jmega.gameserver.NewZoneVote;
+import com.l2jmega.gameserver.data.MapRegionTable;
 import com.l2jmega.gameserver.model.Announcement;
 import com.l2jmega.gameserver.model.World;
 import com.l2jmega.gameserver.model.actor.instance.Player;
 import com.l2jmega.gameserver.model.base.ClassId;
 import com.l2jmega.gameserver.model.location.Location;
+import com.l2jmega.gameserver.model.zone.L2ZoneType;
 import com.l2jmega.gameserver.model.zone.ZoneId;
+import com.l2jmega.gameserver.model.zone.type.L2CustomZone;
+import com.l2jmega.gameserver.model.zone.type.L2PvPZone;
+import com.l2jmega.gameserver.model.zone.type.L2TownZone;
 
 import com.l2jmega.gameserver.network.serverpackets.CreatureSay;
 import com.l2jmega.gameserver.network.serverpackets.PlaySound;
@@ -108,6 +115,18 @@ public class VoteZone
 	public static boolean selected_zone_6 = false;	  
 	public static boolean selected_zone_7 = false;	
 	
+	private static final int GIRAN_TOWN_ID = 9;
+	private static final int GIRAN_EVICT_SPREAD = 650;
+	private static final int GIRAN_FALLBACK_X = 82698;
+	private static final int GIRAN_FALLBACK_Y = 148638;
+	private static final int GIRAN_FALLBACK_Z = -3473;
+	private static final long FAKE_CAP_SWEEP_INITIAL_DELAY_MS = 3000L;
+	private static final long FAKE_CAP_SWEEP_INTERVAL_MS = 2000L;
+	
+	private static volatile int _cachedShapeZoneId = -1;
+	private static volatile int _cachedShapeSignature = 0;
+	private static volatile List<L2ZoneType> _cachedShapeZones = Collections.emptyList();
+	
 	private static VoteZone _instance;
 	
 	public static VoteZone getInstance()
@@ -130,39 +149,329 @@ public class VoteZone
 		LocsZone5();
 		LocsZone6();
 		LocsZone7();
+		ThreadPool.scheduleAtFixedRate(VoteZone::enforceActiveVoteZoneFakeCap, FAKE_CAP_SWEEP_INITIAL_DELAY_MS, FAKE_CAP_SWEEP_INTERVAL_MS);
 	}
 
-	private static void relocateEligibleFakePlayersToActiveZone(int previousZoneId)
+	private static int getZoneReloadSignature()
 	{
-		final ArrayList<FakePlayer> eligible = new ArrayList<>();
+		int signature = 1;
+		for (L2PvPZone zone : ZoneManager.getInstance().getAllZones(L2PvPZone.class))
+			signature = 31 * signature + System.identityHashCode(zone);
+		for (L2CustomZone zone : ZoneManager.getInstance().getAllZones(L2CustomZone.class))
+			signature = 31 * signature + System.identityHashCode(zone);
+		return signature;
+	}
+	
+	private static int countLocationsInsideZone(List<Location> locs, L2ZoneType zone)
+	{
+		int count = 0;
+		for (Location loc : locs)
+		{
+			if (loc != null && zone.isInsideZone(loc.getX(), loc.getY(), loc.getZ()))
+				count++;
+		}
+		return count;
+	}
+	
+	private static List<L2ZoneType> getActiveZoneShapes(int zoneId)
+	{
+		if (zoneId < 1)
+			return Collections.emptyList();
+		
+		final ArrayList<Location> locs = getVoteZoneLocations(zoneId);
+		if (locs == null || locs.isEmpty())
+			return Collections.emptyList();
+		
+		final int signature = getZoneReloadSignature();
+		if (_cachedShapeZoneId == zoneId && _cachedShapeSignature == signature)
+			return _cachedShapeZones;
+		
+		final int requiredMatches = Math.max(1, (locs.size() + 1) / 2);
+		final List<L2ZoneType> matched = new ArrayList<>();
+		for (L2PvPZone zone : ZoneManager.getInstance().getAllZones(L2PvPZone.class))
+		{
+			if (countLocationsInsideZone(locs, zone) >= requiredMatches)
+				matched.add(zone);
+		}
+		if (matched.isEmpty())
+		{
+			for (L2CustomZone zone : ZoneManager.getInstance().getAllZones(L2CustomZone.class))
+			{
+				if (countLocationsInsideZone(locs, zone) >= requiredMatches)
+					matched.add(zone);
+			}
+		}
+		
+		if (!matched.isEmpty())
+		{
+			_cachedShapeZoneId = zoneId;
+			_cachedShapeSignature = signature;
+			_cachedShapeZones = Collections.unmodifiableList(matched);
+			return _cachedShapeZones;
+		}
+		return Collections.emptyList();
+	}
+	
+	private static boolean isInsideActiveVoteZone(int zoneId, int x, int y, int z)
+	{
+		if (zoneId < 1)
+			return false;
+		
+		for (L2ZoneType shape : getActiveZoneShapes(zoneId))
+		{
+			if (shape.isInsideZone(x, y, z))
+				return true;
+		}
+		
+		final ArrayList<Location> locs = getVoteZoneLocations(zoneId);
+		if (locs != null && !locs.isEmpty())
+		{
+			final int radius = Math.max(1500, Config.VOTEZONE_RANDOM_RANGE + 1200);
+			final long radiusSq = (long) radius * radius;
+			for (Location loc : locs)
+			{
+				if (loc == null)
+					continue;
+				final long dx = x - loc.getX();
+				final long dy = y - loc.getY();
+				if ((dx * dx) + (dy * dy) <= radiusSq)
+					return true;
+			}
+		}
+		return false;
+	}
+	
+	private static boolean isInsideActiveVoteZone(FakePlayer fake)
+	{
+		final int zoneId = getCurrentZoneId();
+		if (zoneId < 1 || fake == null)
+			return false;
+		if (isInsideActiveVoteZone(zoneId, fake.getX(), fake.getY(), fake.getZ()))
+			return true;
+		
+		final ArrayList<Location> locs = getVoteZoneLocations(zoneId);
+		if (locs == null || locs.isEmpty())
+		{
+			final List<L2ZoneType> shapes = getActiveZoneShapes(zoneId);
+			if (shapes.isEmpty())
+				return fake.isInsideZone(ZoneId.PVP_CUSTOM) || fake.isInsideZone(ZoneId.CUSTOM);
+		}
+		return false;
+	}
+	
+	public static boolean isInsideActiveVoteZone(int x, int y, int z)
+	{
+		final int zoneId = getCurrentZoneId();
+		return zoneId > 0 && isInsideActiveVoteZone(zoneId, x, y, z);
+	}
+	
+	private static boolean isProtectedFromVoteZoneCap(FakePlayer fake)
+	{
+		if (fake == null || !fake.isOnline())
+			return true;
+		if (fake.isInOlympiadMode() || fake.isOlympiadProtection() || fake.getOlympiadGameId() != -1)
+			return true;
+		if (fake.isInArenaEvent() || fake.isFakeEvent() || fake.isFakeKTBEvent() || fake.isTour())
+			return true;
+		if (fake.isInSiege() || fake.getSiegeState() > 0)
+			return true;
+		return false;
+	}
+	
+	private static int getEvictionPriority(FakePlayer fake)
+	{
+		if (fake == null || fake.isDead())
+			return 0;
+		if (!fake.isFakePvp() && !fake.isFakeFarm())
+			return 1;
+		if (fake.isFakeFarm())
+			return 2;
+		return 3;
+	}
+	
+	private static Location getVoteZoneEvictionLocation()
+	{
+		final L2TownZone giran = MapRegionTable.getTown(GIRAN_TOWN_ID);
+		if (giran != null)
+		{
+			final List<Location> spawns = giran.getSpawns();
+			if (spawns != null && !spawns.isEmpty())
+			{
+				final Location base = spawns.get(Rnd.get(0, spawns.size() - 1));
+				if (base != null)
+				{
+					return new Location(
+						base.getX() + Rnd.get(-GIRAN_EVICT_SPREAD, GIRAN_EVICT_SPREAD),
+						base.getY() + Rnd.get(-GIRAN_EVICT_SPREAD, GIRAN_EVICT_SPREAD),
+						base.getZ());
+				}
+			}
+		}
+		return new Location(
+			GIRAN_FALLBACK_X + Rnd.get(-450, 450),
+			GIRAN_FALLBACK_Y + Rnd.get(-450, 450),
+			GIRAN_FALLBACK_Z);
+	}
+	
+	private static boolean evictFakeFromActiveVoteZone(FakePlayer fake, int zoneId)
+	{
+		if (isProtectedFromVoteZoneCap(fake))
+			return false;
+		
+		Location destination = getVoteZoneEvictionLocation();
+		if (isInsideActiveVoteZone(zoneId, destination.getX(), destination.getY(), destination.getZ()))
+			destination = new Location(GIRAN_FALLBACK_X, GIRAN_FALLBACK_Y, GIRAN_FALLBACK_Z);
+		
+		try
+		{
+			if (fake.isDead())
+			{
+				fake.doRevive();
+				fake.heal();
+			}
+			fake.setTarget(null);
+			fake.abortAttack();
+			fake.abortCast();
+			fake.stopMove(null);
+			if (fake.getFakeAi() != null)
+				fake.getFakeAi().setBusyThinking(false);
+			fake.teleToLocation(destination.getX(), destination.getY(), destination.getZ(), 0);
+			fake.setLastCords(destination.getX(), destination.getY(), destination.getZ());
+			return true;
+		}
+		catch (Exception e)
+		{
+			_log.log(Level.WARNING, "[VoteZone] Failed to evict fake " + fake.getName() + " from active VoteZone.", e);
+			return false;
+		}
+	}
+	
+	private static synchronized int countFakePlayersInActiveVoteZone()
+	{
+		final int zoneId = getCurrentZoneId();
+		if (zoneId < 1)
+			return 0;
+		
+		int count = 0;
 		for (FakePlayer fake : FakePlayerManager.getFakePlayers())
 		{
-			if (shouldRelocateFakePlayer(fake, previousZoneId))
-				eligible.add(fake);
+			if (fake == null || !fake.isOnline())
+				continue;
+			if (isInsideActiveVoteZone(fake))
+				count++;
 		}
-
+		return count;
+	}
+	
+	public static synchronized boolean isActiveVoteZoneFakeCapReached()
+	{
 		final int maxFakes = FakePlayerConfig.VOTE_ZONE_FAKE_PLAYER_COUNT_MAX;
-		if (maxFakes > 0 && eligible.size() > maxFakes)
+		final int zoneId = getCurrentZoneId();
+		if (maxFakes <= 0 || zoneId < 1)
+			return false;
+		return countFakePlayersInActiveVoteZone() >= maxFakes;
+	}
+	
+	public static synchronized boolean isActiveVoteZoneFakeCapReachedAt(int x, int y, int z)
+	{
+		final int maxFakes = FakePlayerConfig.VOTE_ZONE_FAKE_PLAYER_COUNT_MAX;
+		final int zoneId = getCurrentZoneId();
+		if (maxFakes <= 0 || zoneId < 1)
+			return false;
+		if (!isInsideActiveVoteZone(zoneId, x, y, z))
+			return false;
+		return countFakePlayersInActiveVoteZone() >= maxFakes;
+	}
+	
+	private static synchronized void enforceActiveVoteZoneFakeCap()
+	{
+		final int maxFakes = FakePlayerConfig.VOTE_ZONE_FAKE_PLAYER_COUNT_MAX;
+		final int zoneId = getCurrentZoneId();
+		if (maxFakes <= 0 || zoneId < 1)
+			return;
+		
+		final List<FakePlayer> inside = new ArrayList<>();
+		for (FakePlayer fake : FakePlayerManager.getFakePlayers())
 		{
-			// Случайный отбор, чтобы при лимите не переселялись всегда одни и те же фейки
-			Collections.shuffle(eligible);
-			while (eligible.size() > maxFakes)
-				eligible.remove(eligible.size() - 1);
+			if (fake == null || !fake.isOnline())
+				continue;
+			if (isInsideActiveVoteZone(fake))
+				inside.add(fake);
 		}
+		if (inside.size() <= maxFakes)
+			return;
+		
+		final int excess = inside.size() - maxFakes;
+		final List<FakePlayer> candidates = new ArrayList<>();
+		for (FakePlayer fake : inside)
+		{
+			if (!isProtectedFromVoteZoneCap(fake))
+				candidates.add(fake);
+		}
+		if (candidates.isEmpty())
+			return;
+		
+		Collections.shuffle(candidates);
+		candidates.sort(Comparator.comparingInt(VoteZone::getEvictionPriority));
+		int evicted = 0;
+		for (int i = 0; i < candidates.size() && evicted < excess; i++)
+		{
+			if (evictFakeFromActiveVoteZone(candidates.get(i), zoneId))
+				evicted++;
+		}
+		if (evicted > 0)
+		{
+			_log.info("[VoteZone] Fake cap enforced (" + maxFakes + "): moved " + evicted
+				+ " fake(s) from active VoteZone to Giran, before=" + inside.size()
+				+ ", after=" + (inside.size() - evicted) + ".");
+		}
+	}
 
+	private static synchronized void relocateEligibleFakePlayersToActiveZone(int previousZoneId)
+	{
+		enforceActiveVoteZoneFakeCap();
+		
+		final int zoneId = getCurrentZoneId();
+		if (zoneId < 1)
+			return;
+		
+		final int maxFakes = FakePlayerConfig.VOTE_ZONE_FAKE_PLAYER_COUNT_MAX;
+		final int currentInside = maxFakes > 0 ? countFakePlayersInActiveVoteZone() : 0;
+		final int capacity = maxFakes > 0 ? Math.max(0, maxFakes - currentInside) : Integer.MAX_VALUE;
+		if (capacity <= 0)
+		{
+			_log.info("[VoteZone] Relocated fake players: 0 (hard cap reached, inside=" + currentInside + ", limit=" + maxFakes + ")");
+			return;
+		}
+		
+		final List<FakePlayer> eligible = new ArrayList<>();
+		for (FakePlayer fake : FakePlayerManager.getFakePlayers())
+		{
+			if (!shouldRelocateFakePlayer(fake, previousZoneId))
+				continue;
+			if (isInsideActiveVoteZone(zoneId, fake.getX(), fake.getY(), fake.getZ()))
+				continue;
+			eligible.add(fake);
+		}
+		
+		Collections.shuffle(eligible);
 		int relocated = 0;
 		for (FakePlayer fake : eligible)
 		{
-			if (!teleportToZone(fake, getCurrentZoneId()))
+			if (maxFakes > 0 && relocated >= capacity)
+				break;
+			if (isInsideActiveVoteZone(zoneId, fake.getX(), fake.getY(), fake.getZ()))
 				continue;
-
+			if (!teleportToZone(fake, zoneId))
+				continue;
+			
 			fake.setTarget(null);
 			fake.abortAttack();
 			fake.abortCast();
 			relocated++;
 		}
-
-		_log.info("[VoteZone] Relocated fake players: " + relocated + (maxFakes > 0 ? " (limit " + maxFakes + ")" : " (no limit)"));
+		
+		_log.info("[VoteZone] Relocated fake players: " + relocated + (maxFakes > 0 ? " (limit " + maxFakes + ", inside before=" + currentInside + ")" : " (no limit)"));
 	}
 
 	private static boolean wasInPreviousVoteZone(FakePlayer fake, int zoneId)

@@ -1,6 +1,7 @@
 package phantom;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import com.l2jmega.commons.concurrent.ThreadPool;
 import com.l2jmega.gameserver.model.World;
 import com.l2jmega.gameserver.model.actor.instance.Player;
@@ -18,8 +19,12 @@ public enum FakePlayerTaskManager {
    @SuppressWarnings("unused")
    private final int _playerCountPerTask = 2000;
    private volatile int _taskCount;
+   private final AtomicBoolean _initialised = new AtomicBoolean(false);
 
    public void initialise() {
+      if (!_initialised.compareAndSet(false, true)) {
+         return;
+      }
       try {
          final RaidPartyHelper raidPartyHelper = RaidPartyHelper.getInstance();
          final Object olympiadFakeSystem = resolveOlympiadSystem();
@@ -65,6 +70,7 @@ public enum FakePlayerTaskManager {
          }, 15000L, 30000L);
          this._taskCount = 0;
       } catch (Throwable var2) {
+         _initialised.set(false);
          var2.printStackTrace();
       }
    }

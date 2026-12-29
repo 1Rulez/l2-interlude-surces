@@ -8,6 +8,7 @@ import com.l2jmega.gameserver.model.location.Location;
 import com.l2jmega.gameserver.model.zone.ZoneId;
 import com.l2jmega.gameserver.network.serverpackets.NpcHtmlMessage;
 import phantom.FakePlayer;
+import phantom.FakePlayerConfig;
 import phantom.FakePlayerManager;
 import phantom.FakePlayerTaskManager;
 import phantom.FakeAccountService;
@@ -117,9 +118,14 @@ public class AdminFakePlayers implements IAdminCommandHandler
 	{
 		if (command.startsWith("admin_fake_respawnall"))
 		{
-			AutoSpawnAI.getInstance().loadData();
-			TownAutoSpawnAI.getInstance().loadData();
-			activeChar.sendMessage("All fake players respawned.");
+			final int despawned = FakePlayerManager.despawnAllRegularFakes();
+			if (FakePlayerConfig.ALLOW_FAKE_PLAYER_AUTO_SPAWN)
+			{
+				AutoSpawnAI.getInstance().loadData();
+				TownAutoSpawnAI.getInstance().loadData();
+			}
+			AdminSpawnedFakesStorage.loadAndSpawnGradual(25, 1500L);
+			activeChar.sendMessage("Fake players respawned: despawned " + despawned + ", configured fakes are spawning gradually.");
 			showFakeDashboard(activeChar);
 			return true;
 		}

@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Logger;
 
 import com.l2jmega.commons.concurrent.ThreadPool;
@@ -35,6 +36,7 @@ public enum FakePlayerManager {
    private static final int ADMIN_FAKE_STARTUP_BATCH_SIZE = 25;
    private static final long ADMIN_FAKE_STARTUP_BATCH_INTERVAL_MS = 1500L;
 
+   private static final AtomicBoolean _initialised = new AtomicBoolean(false);
    private static final Map<Integer, FakePlayer> _fakePlayers = new ConcurrentHashMap<>();
    private static volatile List<FakePlayer> _fakePlayersSnapshot = Collections.emptyList();
 
@@ -86,6 +88,11 @@ public enum FakePlayerManager {
    }
 
    public static void initialise() {
+      if (!_initialised.compareAndSet(false, true)) {
+         _log.info("[Fake Players] Startup already initialised; skipping duplicate call.");
+         return;
+      }
+
       FakeHeroLoader.load();
       FakePlayerNameManager.INSTANCE.initialise();
       FakePlayerTaskManager.INSTANCE.initialise();
