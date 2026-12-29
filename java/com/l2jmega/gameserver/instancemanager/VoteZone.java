@@ -23,6 +23,7 @@ import java.io.LineNumberReader;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -46,6 +47,7 @@ import com.l2jmega.util.CloseUtil;
 import com.l2jmega.util.Rnd;
 
 import phantom.FakePlayer;
+import phantom.FakePlayerConfig;
 import phantom.FakePlayerManager;
 
 /**
@@ -132,12 +134,25 @@ public class VoteZone
 
 	private static void relocateEligibleFakePlayersToActiveZone(int previousZoneId)
 	{
-		int relocated = 0;
+		final ArrayList<FakePlayer> eligible = new ArrayList<>();
 		for (FakePlayer fake : FakePlayerManager.getFakePlayers())
 		{
-			if (!shouldRelocateFakePlayer(fake, previousZoneId))
-				continue;
+			if (shouldRelocateFakePlayer(fake, previousZoneId))
+				eligible.add(fake);
+		}
 
+		final int maxFakes = FakePlayerConfig.VOTE_ZONE_FAKE_PLAYER_COUNT_MAX;
+		if (maxFakes > 0 && eligible.size() > maxFakes)
+		{
+			// Случайный отбор, чтобы при лимите не переселялись всегда одни и те же фейки
+			Collections.shuffle(eligible);
+			while (eligible.size() > maxFakes)
+				eligible.remove(eligible.size() - 1);
+		}
+
+		int relocated = 0;
+		for (FakePlayer fake : eligible)
+		{
 			if (!teleportToZone(fake, getCurrentZoneId()))
 				continue;
 
@@ -147,7 +162,7 @@ public class VoteZone
 			relocated++;
 		}
 
-		_log.info("[VoteZone] Relocated fake players: " + relocated);
+		_log.info("[VoteZone] Relocated fake players: " + relocated + (maxFakes > 0 ? " (limit " + maxFakes + ")" : " (no limit)"));
 	}
 
 	private static boolean wasInPreviousVoteZone(FakePlayer fake, int zoneId)

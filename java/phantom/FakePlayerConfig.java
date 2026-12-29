@@ -221,6 +221,7 @@ public class FakePlayerConfig {
    public static int ULTIMATE_ZONE_FAKE_PLAYER_COUNT_MIN;
    public static int ULTIMATE_ZONE_FAKE_PLAYER_COUNT_MAX;
    public static int ULTIMATE_ZONE_FAKE_JOIN_CHANCE;
+   public static int VOTE_ZONE_FAKE_PLAYER_COUNT_MAX;
    public static boolean ALLOW_FAKE_PLAYER_AUTO_SPAWN;
    public static int AUTO_SPAWN_FAKE_COUNT_MIN;
    public static int AUTO_SPAWN_FAKE_COUNT_MAX;
@@ -945,6 +946,9 @@ public class FakePlayerConfig {
       ULTIMATE_ZONE_FAKE_PLAYER_COUNT_MIN = phantom.getProperty("UltimateZoneFakePlayerCountMin", 8);
       ULTIMATE_ZONE_FAKE_PLAYER_COUNT_MAX = phantom.getProperty("UltimateZoneFakePlayerCountMax", 18);
       ULTIMATE_ZONE_FAKE_JOIN_CHANCE = phantom.getProperty("UltimateZoneFakeJoinChance", 100);
+
+      // Максимум фейков, переселяемых в активную VoteZone за один выбор (<= 0 — без лимита)
+      VOTE_ZONE_FAKE_PLAYER_COUNT_MAX = phantom.getProperty("VoteZoneFakePlayerCountMax", 10);
 
       ALLOW_FAKE_PLAYER_AUTO_SPAWN = phantom.getProperty("AutoSpawnAllowFakePlayer", false);
       AUTO_SPAWN_FAKE_COUNT_MIN = phantom.getProperty("AutoSpawnFakesCountMin", 5);
