@@ -869,6 +869,8 @@ public class FakeHelpers {
             itemIds = Arrays.asList(9993, getRandomShield()); // Thor Hammer
             break;
          case PHOENIX_KNIGHT:
+            itemIds = Arrays.asList(9993, getRandomShield()); // Thor Hammer for Angelic Icon crit-damage bonus
+            break;
          case SWORD_MUSE:
          case HELL_KNIGHT:
          case EVAS_TEMPLAR:
@@ -2830,6 +2832,7 @@ public class FakeHelpers {
 
       switch (player.getClassId()) {
          case PHOENIX_KNIGHT:
+            return Arrays.asList(4756, 5602, 8794); // A-grade 1H BLUNT (Health): Meteor Shower / Elysian / Barakiel's Axe
          case SWORD_MUSE:
          case HELL_KNIGHT:
          case EVAS_TEMPLAR:
@@ -2847,7 +2850,7 @@ public class FakeHelpers {
          case DREADNOUGHT:
             return FakePlayerConfig.LIST_FAKE_OLYMPIAD_SPEAR;
          case FORTUNE_SEEKER:
-            return Arrays.asList(9993); // Thor Hammer
+            return Arrays.asList(4756, 5602, 8794); // A-grade 1H BLUNT (Health): Meteor Shower / Elysian / Barakiel's Axe
          case TITAN:
             return FakePlayerConfig.LIST_FAKE_OLYMPIAD_BIG_SWORD;
          case DUELIST:
@@ -2890,6 +2893,7 @@ public class FakeHelpers {
             return FakePlayerConfig.LIST_FAKE_DAGGER;
          case DREADNOUGHT:
             return FakePlayerConfig.LIST_FAKE_SPEAR;
+         case PHOENIX_KNIGHT:
          case FORTUNE_SEEKER:
             return Arrays.asList(9993); // Thor Hammer
          case TITAN:
@@ -3070,6 +3074,7 @@ public class FakeHelpers {
          case GHOST_HUNTER:
             return type == WeaponType.DAGGER;
          case PHOENIX_KNIGHT:
+            return type == WeaponType.BLUNT;
          case SWORD_MUSE:
          case HELL_KNIGHT:
          case EVAS_TEMPLAR:
@@ -3080,7 +3085,7 @@ public class FakeHelpers {
          case DREADNOUGHT:
             return type == WeaponType.POLE;
          case FORTUNE_SEEKER:
-            return type == WeaponType.BLUNT || type == WeaponType.BIGBLUNT;
+            return type == WeaponType.BLUNT;
          case TITAN:
             return type == WeaponType.BIGSWORD || type == WeaponType.BIGBLUNT;
          case DUELIST:
