@@ -13,6 +13,7 @@ import com.l2jmega.gameserver.model.World;
 import com.l2jmega.gameserver.model.actor.ai.CtrlIntention;
 import com.l2jmega.gameserver.model.actor.instance.OlympiadManagerNpc;
 import com.l2jmega.gameserver.model.actor.instance.Player;
+import com.l2jmega.gameserver.model.base.ClassId;
 import com.l2jmega.gameserver.model.item.kind.Weapon;
 import com.l2jmega.gameserver.model.item.type.WeaponType;
 import com.l2jmega.gameserver.model.location.Location;
@@ -1234,6 +1235,11 @@ public class OlympiadFakeSystem {
 
    public static boolean isEligibleOlympiadFake(FakePlayer fake) {
       if (fake == null || fake.isDead() || !fake.isOnline()) {
+         return false;
+      }
+
+      // Cardinal не допускается до олимпиады (лечение противника)
+      if (fake.getClassId() == ClassId.CARDINAL) {
          return false;
       }
 

@@ -2,10 +2,8 @@ package phantom.ai.classes;
 
 import java.util.ArrayList;
 import java.util.List;
-import com.l2jmega.gameserver.data.SkillTable;
 import com.l2jmega.gameserver.model.L2Skill;
 import com.l2jmega.gameserver.model.ShotType;
-import com.l2jmega.gameserver.model.actor.Creature;
 import phantom.FakePlayer;
 import phantom.FakePlayerConfig;
 import phantom.ai.AdvancedCombatAI;
@@ -17,26 +15,8 @@ import phantom.model.SpellUsageCondition;
 import phantom.model.SupportSpell;
 
 public class CardinalAI extends AdvancedCombatAI implements IHealer {
-   private static final int[] AUGMENT_SINGLE_NUKE_IDS = {3165, 3167, 3168, 3170}; // Item Skill: Prominence / Hydro Blast / Hurricane / Solar Flare
-   private static final int AUGMENT_SINGLE_NUKE_LEVEL = 10; // power 110, range 900, reuse 6s
-
    public CardinalAI(FakePlayer character) {
       super(character);
-      grantAugmentedSingleNukes(character);
-   }
-
-   private static void grantAugmentedSingleNukes(FakePlayer player) {
-      if (player == null) {
-         return;
-      }
-      for (int skillId : AUGMENT_SINGLE_NUKE_IDS) {
-         if (player.getSkill(skillId) == null) {
-            final L2Skill skill = SkillTable.getInstance().getInfo(skillId, AUGMENT_SINGLE_NUKE_LEVEL);
-            if (skill != null) {
-               player.addSkill(skill, false);
-            }
-         }
-      }
    }
 
    @Override
@@ -50,26 +30,8 @@ public class CardinalAI extends AdvancedCombatAI implements IHealer {
       this.handleShots();
       this.selfSupportBuffs();
       this.tryTargetingLowestHpTargetInRadius(this._fakePlayer, FakePlayer.class, FakeHelpers.getTestTargetRange());
-
-      if (shouldHealCurrentTarget()) {
-         this.tryHealingTarget(this._fakePlayer);
-      } else {
-         this.tryTargetRandomCreatureByTypeInRadius(FakeHelpers.getTestTargetClass(), FakeHelpers.getTestTargetRange());
-         this.tryAttackingUsingMageOffensiveSkill();
-      }
+      this.tryHealingTarget(this._fakePlayer);
       this.setBusyThinking(false);
-   }
-
-   private boolean shouldHealCurrentTarget() {
-      if (!(this._fakePlayer.getTarget() instanceof Creature)) {
-         return false;
-      }
-      final Creature target = (Creature) this._fakePlayer.getTarget();
-      if (target.isDead()) {
-         return false;
-      }
-      final double hpPercent = 100.0 * target.getCurrentHp() / Math.max(1, target.getMaxHp());
-      return hpPercent <= 70;
    }
 
    @Override
@@ -80,9 +42,8 @@ public class CardinalAI extends AdvancedCombatAI implements IHealer {
    @Override
    protected List<OffensiveSpell> getOffensiveSpells() {
       List<OffensiveSpell> spells = new ArrayList<>();
-      for (int i = 0; i < AUGMENT_SINGLE_NUKE_IDS.length; i++) {
-         spells.add(new OffensiveSpell(AUGMENT_SINGLE_NUKE_IDS[i], i + 1));
-      }
+      spells.add(new OffensiveSpell(1398, 1)); // Mana Burn (used on bosses only by PartyFollowerAI)
+      spells.add(new OffensiveSpell(1394, 2)); // Trance
       return spells;
    }
 
@@ -102,7 +63,6 @@ public class CardinalAI extends AdvancedCombatAI implements IHealer {
       _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1)); // CP Gauge Potion
       _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1)); // Nectar
       _selfSupportSpells.add(new SupportSpell(1409, SpellUsageCondition.NONE, 0, 2));  // Cleanse
-      _selfSupportSpells.add(new SupportSpell(1401, SpellUsageCondition.LESSHPPERCENT, 70, 1)); // Major Heal (self)
       return _selfSupportSpells;
    }
 }
