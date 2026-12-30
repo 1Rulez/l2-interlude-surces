@@ -2,8 +2,10 @@ package phantom.ai.classes;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.l2jmega.gameserver.data.SkillTable;
 import com.l2jmega.gameserver.model.L2Skill;
 import com.l2jmega.gameserver.model.ShotType;
+import com.l2jmega.gameserver.model.actor.Creature;
 import phantom.FakePlayer;
 import phantom.FakePlayerConfig;
 import phantom.ai.AdvancedCombatAI;
@@ -15,8 +17,28 @@ import phantom.model.SpellUsageCondition;
 import phantom.model.SupportSpell;
 
 public class CardinalAI extends AdvancedCombatAI implements IHealer {
+   private static final int AUGMENT_PROMINENCE_SINGLE = 3165;
+   private static final int AUGMENT_PROMINENCE_AREA = 3173;
+   private static final int AUGMENT_PROMINENCE_AURA = 3180;
+   private static final int AUGMENT_PROMINENCE_LEVEL = 10;
+
    public CardinalAI(FakePlayer character) {
       super(character);
+      grantAugmentedProminenceSkills(character);
+   }
+
+   private static void grantAugmentedProminenceSkills(FakePlayer player) {
+      if (player == null) {
+         return;
+      }
+      for (int skillId : new int[] {AUGMENT_PROMINENCE_SINGLE, AUGMENT_PROMINENCE_AREA, AUGMENT_PROMINENCE_AURA}) {
+         if (player.getSkill(skillId) == null) {
+            final L2Skill skill = SkillTable.getInstance().getInfo(skillId, AUGMENT_PROMINENCE_LEVEL);
+            if (skill != null) {
+               player.addSkill(skill, false);
+            }
+         }
+      }
    }
 
    @Override
@@ -30,8 +52,26 @@ public class CardinalAI extends AdvancedCombatAI implements IHealer {
       this.handleShots();
       this.selfSupportBuffs();
       this.tryTargetingLowestHpTargetInRadius(this._fakePlayer, FakePlayer.class, FakeHelpers.getTestTargetRange());
-      this.tryHealingTarget(this._fakePlayer);
+
+      if (shouldHealCurrentTarget()) {
+         this.tryHealingTarget(this._fakePlayer);
+      } else {
+         this.tryTargetRandomCreatureByTypeInRadius(FakeHelpers.getTestTargetClass(), FakeHelpers.getTestTargetRange());
+         this.tryAttackingUsingMageOffensiveSkill();
+      }
       this.setBusyThinking(false);
+   }
+
+   private boolean shouldHealCurrentTarget() {
+      if (!(this._fakePlayer.getTarget() instanceof Creature)) {
+         return false;
+      }
+      final Creature target = (Creature) this._fakePlayer.getTarget();
+      if (target.isDead()) {
+         return false;
+      }
+      final double hpPercent = 100.0 * target.getCurrentHp() / Math.max(1, target.getMaxHp());
+      return hpPercent <= 70;
    }
 
    @Override
@@ -42,8 +82,12 @@ public class CardinalAI extends AdvancedCombatAI implements IHealer {
    @Override
    protected List<OffensiveSpell> getOffensiveSpells() {
       List<OffensiveSpell> spells = new ArrayList<>();
-      spells.add(new OffensiveSpell(1398, 1)); // Mana Burn (used on bosses only by PartyFollowerAI)
-      spells.add(new OffensiveSpell(1394, 2)); // Trance
+      spells.add(new OffensiveSpell(AUGMENT_PROMINENCE_SINGLE, 1)); // Item Skill: Prominence (single target)
+      spells.add(new OffensiveSpell(AUGMENT_PROMINENCE_AREA, 2)); // Item Skill: Prominence (area)
+      spells.add(new OffensiveSpell(AUGMENT_PROMINENCE_AURA, 3)); // Item Skill: Prominence (aura)
+      spells.add(new OffensiveSpell(1399, 4)); // Mana Storm
+      spells.add(new OffensiveSpell(1398, 5)); // Mana Burn
+      spells.add(new OffensiveSpell(1394, 6)); // Trance
       return spells;
    }
 
