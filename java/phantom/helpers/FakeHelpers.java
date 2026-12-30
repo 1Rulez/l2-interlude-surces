@@ -863,8 +863,10 @@ public class FakeHelpers {
             itemIds = Arrays.asList(getRandomDualSword());
             break;
          case DREADNOUGHT:
-         case FORTUNE_SEEKER:
             itemIds = Arrays.asList(getRandomSpear());
+            break;
+         case FORTUNE_SEEKER:
+            itemIds = Arrays.asList(9993, getRandomShield()); // Thor Hammer
             break;
          case PHOENIX_KNIGHT:
          case SWORD_MUSE:
@@ -2843,8 +2845,9 @@ public class FakeHelpers {
          case GHOST_HUNTER:
             return FakePlayerConfig.LIST_FAKE_OLYMPIAD_DAGGER;
          case DREADNOUGHT:
-         case FORTUNE_SEEKER:
             return FakePlayerConfig.LIST_FAKE_OLYMPIAD_SPEAR;
+         case FORTUNE_SEEKER:
+            return Arrays.asList(9993); // Thor Hammer
          case TITAN:
             return FakePlayerConfig.LIST_FAKE_OLYMPIAD_BIG_SWORD;
          case DUELIST:
@@ -2886,8 +2889,9 @@ public class FakeHelpers {
          case GHOST_HUNTER:
             return FakePlayerConfig.LIST_FAKE_DAGGER;
          case DREADNOUGHT:
-         case FORTUNE_SEEKER:
             return FakePlayerConfig.LIST_FAKE_SPEAR;
+         case FORTUNE_SEEKER:
+            return Arrays.asList(9993); // Thor Hammer
          case TITAN:
             return FakePlayerConfig.LIST_FAKE_BIG_SWORD;
          case DUELIST:
@@ -3074,8 +3078,9 @@ public class FakeHelpers {
          case MAESTRO:
             return type == WeaponType.SWORD || type == WeaponType.BLUNT;
          case DREADNOUGHT:
-         case FORTUNE_SEEKER:
             return type == WeaponType.POLE;
+         case FORTUNE_SEEKER:
+            return type == WeaponType.BLUNT || type == WeaponType.BIGBLUNT;
          case TITAN:
             return type == WeaponType.BIGSWORD || type == WeaponType.BIGBLUNT;
          case DUELIST:
@@ -3144,6 +3149,7 @@ public class FakeHelpers {
          case SHILLIEN_KNIGHT:
          case SHILLIEN_TEMPLAR:
          case MAESTRO:
+         case FORTUNE_SEEKER:
          case CARDINAL:
          case HIEROPHANT:
          case DOOMCRYER:

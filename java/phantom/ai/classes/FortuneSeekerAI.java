@@ -46,9 +46,8 @@ public class FortuneSeekerAI extends AdvancedCombatAI {
    @Override
    protected List<OffensiveSpell> getOffensiveSpells() {
       List<OffensiveSpell> _offensiveSpells = new ArrayList<>();
-      _offensiveSpells.add(new OffensiveSpell(347, 1)); // Earthquake
-      _offensiveSpells.add(new OffensiveSpell(36, 2)); // Whirlwind
-      _offensiveSpells.add(new OffensiveSpell(320, 3)); // Wrath
+      _offensiveSpells.add(new OffensiveSpell(362, 1)); // Armor Crush
+      _offensiveSpells.add(new OffensiveSpell(260, 2)); // Hammer Crush
       return _offensiveSpells;
    }
 
@@ -60,6 +59,7 @@ public class FortuneSeekerAI extends AdvancedCombatAI {
       _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1)); // CP Gauge Potion
       _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1)); // Nectar
       _selfSupportSpells.add(new SupportSpell(340, 2)); // Riposte Stance
+      _selfSupportSpells.add(new SupportSpell(339, 3)); // Parry Stance
       return _selfSupportSpells;
    }
 
