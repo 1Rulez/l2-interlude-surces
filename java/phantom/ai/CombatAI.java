@@ -482,59 +482,47 @@ public abstract class CombatAI extends FakePlayerAI {
    }
 
    protected void selfSupportBuffs() {
-      // На олимпиаде self-баффы/лечение не должны попадать в противника:
-      // castSelfSpell вызывает doCast, который для TARGET_ONE берёт текущую цель.
-      final WorldObject olympiadTarget = this._fakePlayer.isInOlympiadMode() ? this._fakePlayer.getTarget() : null;
-      if (olympiadTarget != null && olympiadTarget != this._fakePlayer) {
-         this._fakePlayer.setTarget(this._fakePlayer);
-      }
-      try {
-         final long now = System.currentTimeMillis();
-         if (now - _lastFullBuffReapplyAt >= FULL_BUFF_REAPPLY_INTERVAL_MS) {
-            if (phantom.helpers.FakeHelpers.reapplyMissingSchemeBuffs(this._fakePlayer)) {
-               _lastFullBuffReapplyAt = now;
-               return;
-            }
+      final long now = System.currentTimeMillis();
+      if (now - _lastFullBuffReapplyAt >= FULL_BUFF_REAPPLY_INTERVAL_MS) {
+         if (phantom.helpers.FakeHelpers.reapplyMissingSchemeBuffs(this._fakePlayer)) {
             _lastFullBuffReapplyAt = now;
+            return;
          }
+         _lastFullBuffReapplyAt = now;
+      }
 
-         List<Integer> activeEffects = Arrays.stream(this._fakePlayer.getAllEffects()).map(x -> x.getSkill().getId()).collect(Collectors.toList());
+      List<Integer> activeEffects = Arrays.stream(this._fakePlayer.getAllEffects()).map(x -> x.getSkill().getId()).collect(Collectors.toList());
 
-         for (SupportSpell selfBuff : this.getSelfSupportSpells()) {
-            if (!activeEffects.contains(selfBuff.getSkillId())) {
-               L2Skill skill = SkillTable.getInstance().getInfo(selfBuff.getSkillId(), this._fakePlayer.getSkillLevel(selfBuff.getSkillId()));
-               if (this._fakePlayer.checkUseMagicConditions(skill, true, false)) {
-                  switch (selfBuff.getCondition()) {
-                     case LESSHPPERCENT:
-                        if (Math.round(100.0 / this._fakePlayer.getMaxHp() * this._fakePlayer.getCurrentHp()) <= selfBuff.getConditionValue()) {
-                           this.castSelfSpell(skill);
-                        }
-                        break;
-                     case MISSINGCP:
-                        if (this.getMissingCombatPoint() >= selfBuff.getConditionValue()) {
-                           this.castSelfSpell(skill);
-                        }
-                        break;
-                     case MISSINGMP:
-                        if (this.getMissingMana() >= selfBuff.getConditionValue()) {
-                           this.castSelfSpell(skill);
-                        }
-                        break;
-                     case NONE:
-                        if (selfBuff.getSkillId() == CLEANSE_SKILL_ID && !this.isCleanseAllowedForCurrentTarget()) {
-                           break;
-                        }
+      for (SupportSpell selfBuff : this.getSelfSupportSpells()) {
+         if (!activeEffects.contains(selfBuff.getSkillId())) {
+            L2Skill skill = SkillTable.getInstance().getInfo(selfBuff.getSkillId(), this._fakePlayer.getSkillLevel(selfBuff.getSkillId()));
+            if (this._fakePlayer.checkUseMagicConditions(skill, true, false)) {
+               switch (selfBuff.getCondition()) {
+                  case LESSHPPERCENT:
+                     if (Math.round(100.0 / this._fakePlayer.getMaxHp() * this._fakePlayer.getCurrentHp()) <= selfBuff.getConditionValue()) {
                         this.castSelfSpell(skill);
+                     }
+                     break;
+                  case MISSINGCP:
+                     if (this.getMissingCombatPoint() >= selfBuff.getConditionValue()) {
+                        this.castSelfSpell(skill);
+                     }
+                     break;
+                  case MISSINGMP:
+                     if (this.getMissingMana() >= selfBuff.getConditionValue()) {
+                        this.castSelfSpell(skill);
+                     }
+                     break;
+                  case NONE:
+                     if (selfBuff.getSkillId() == CLEANSE_SKILL_ID && !this.isCleanseAllowedForCurrentTarget()) {
                         break;
-                     default:
-                        break;
-                  }
+                     }
+                     this.castSelfSpell(skill);
+                     break;
+                  default:
+                     break;
                }
             }
-         }
-      } finally {
-         if (olympiadTarget != null && olympiadTarget != this._fakePlayer && this._fakePlayer.getTarget() == this._fakePlayer) {
-            this._fakePlayer.setTarget(olympiadTarget);
          }
       }
    }

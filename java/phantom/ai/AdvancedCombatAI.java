@@ -3369,14 +3369,7 @@ public abstract class AdvancedCombatAI extends CombatAI {
       }
 
       final L2Skill skill = _fakePlayer.getSkill(emergencySkillId);
-      if (skill == null || skill.isOffensive()) {
-         return false;
-      }
-
-      // На олимпиаде экстренный скилл Cardinal (1218 Greater Battle Heal, TARGET_ONE)
-      // без явной подстановки себя кастуется на текущую цель — то есть на противника.
-      _fakePlayer.setTarget(_fakePlayer);
-      if (!_fakePlayer.checkUseMagicConditions(skill, true, false)) {
+      if (skill == null || !_fakePlayer.checkUseMagicConditions(skill, true, false)) {
          return false;
       }
 
