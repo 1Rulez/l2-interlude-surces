@@ -17,23 +17,21 @@ import phantom.model.SpellUsageCondition;
 import phantom.model.SupportSpell;
 
 public class CardinalAI extends AdvancedCombatAI implements IHealer {
-   private static final int AUGMENT_PROMINENCE_SINGLE = 3165;
-   private static final int AUGMENT_PROMINENCE_AREA = 3173;
-   private static final int AUGMENT_PROMINENCE_AURA = 3180;
-   private static final int AUGMENT_PROMINENCE_LEVEL = 10;
+   private static final int[] AUGMENT_SINGLE_NUKE_IDS = {3165, 3167, 3168, 3170}; // Item Skill: Prominence / Hydro Blast / Hurricane / Solar Flare
+   private static final int AUGMENT_SINGLE_NUKE_LEVEL = 10; // power 110, range 900, reuse 6s
 
    public CardinalAI(FakePlayer character) {
       super(character);
-      grantAugmentedProminenceSkills(character);
+      grantAugmentedSingleNukes(character);
    }
 
-   private static void grantAugmentedProminenceSkills(FakePlayer player) {
+   private static void grantAugmentedSingleNukes(FakePlayer player) {
       if (player == null) {
          return;
       }
-      for (int skillId : new int[] {AUGMENT_PROMINENCE_SINGLE, AUGMENT_PROMINENCE_AREA, AUGMENT_PROMINENCE_AURA}) {
+      for (int skillId : AUGMENT_SINGLE_NUKE_IDS) {
          if (player.getSkill(skillId) == null) {
-            final L2Skill skill = SkillTable.getInstance().getInfo(skillId, AUGMENT_PROMINENCE_LEVEL);
+            final L2Skill skill = SkillTable.getInstance().getInfo(skillId, AUGMENT_SINGLE_NUKE_LEVEL);
             if (skill != null) {
                player.addSkill(skill, false);
             }
@@ -82,12 +80,9 @@ public class CardinalAI extends AdvancedCombatAI implements IHealer {
    @Override
    protected List<OffensiveSpell> getOffensiveSpells() {
       List<OffensiveSpell> spells = new ArrayList<>();
-      spells.add(new OffensiveSpell(AUGMENT_PROMINENCE_SINGLE, 1)); // Item Skill: Prominence (single target)
-      spells.add(new OffensiveSpell(AUGMENT_PROMINENCE_AREA, 2)); // Item Skill: Prominence (area)
-      spells.add(new OffensiveSpell(AUGMENT_PROMINENCE_AURA, 3)); // Item Skill: Prominence (aura)
-      spells.add(new OffensiveSpell(1399, 4)); // Mana Storm
-      spells.add(new OffensiveSpell(1398, 5)); // Mana Burn
-      spells.add(new OffensiveSpell(1394, 6)); // Trance
+      for (int i = 0; i < AUGMENT_SINGLE_NUKE_IDS.length; i++) {
+         spells.add(new OffensiveSpell(AUGMENT_SINGLE_NUKE_IDS[i], i + 1));
+      }
       return spells;
    }
 
