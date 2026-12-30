@@ -41,15 +41,14 @@ public class GhostHunterAI extends AdvancedCombatAI {
    @Override
    public List<OffensiveSpell> getOffensiveSpells() {
       List<OffensiveSpell> _offensiveSpells = new ArrayList<>();
-      _offensiveSpells.add(new OffensiveSpell(263, 1));
-      _offensiveSpells.add(new OffensiveSpell(344, 1));
-      _offensiveSpells.add(new OffensiveSpell(410, 2));
-      _offensiveSpells.add(new OffensiveSpell(321, 2));
-      _offensiveSpells.add(new OffensiveSpell(358, 3));
-      _offensiveSpells.add(new OffensiveSpell(122, 4));
-      _offensiveSpells.add(new OffensiveSpell(11, 5));
-      _offensiveSpells.add(new OffensiveSpell(12, 6));
-      _offensiveSpells.add(new OffensiveSpell(358, 1));
+      _offensiveSpells.add(new OffensiveSpell(263, 1)); // Deadly Blow
+      _offensiveSpells.add(new OffensiveSpell(344, 1)); // Lethal Blow
+      _offensiveSpells.add(new OffensiveSpell(410, 2)); // Mortal Strike
+      _offensiveSpells.add(new OffensiveSpell(321, 2)); // Blinding Blow
+      _offensiveSpells.add(new OffensiveSpell(122, 4)); // Hex
+      _offensiveSpells.add(new OffensiveSpell(11, 5)); // Trick
+      _offensiveSpells.add(new OffensiveSpell(12, 6)); // Switch
+      _offensiveSpells.add(new OffensiveSpell(358, 1)); // Bluff
 
       return _offensiveSpells;
    }
@@ -62,11 +61,11 @@ public class GhostHunterAI extends AdvancedCombatAI {
    @Override
    protected List<SupportSpell> getSelfSupportSpells() {
       List<SupportSpell> _selfSupportSpells = new ArrayList<>();
-      _selfSupportSpells.add(new SupportSpell(111, SpellUsageCondition.LESSHPPERCENT, 75, 1));
-      _selfSupportSpells.add(new SupportSpell(447, SpellUsageCondition.LESSHPPERCENT, 80, 1));
-      _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1));
-      _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1));
-      _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1));
+      _selfSupportSpells.add(new SupportSpell(111, SpellUsageCondition.LESSHPPERCENT, 75, 1)); // Ultimate Evasion
+      _selfSupportSpells.add(new SupportSpell(447, SpellUsageCondition.LESSHPPERCENT, 80, 1)); // Counterattack
+      _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1)); // Greater Healing Potion
+      _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1)); // CP Gauge Potion
+      _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1)); // Nectar
 
       return _selfSupportSpells;
    }

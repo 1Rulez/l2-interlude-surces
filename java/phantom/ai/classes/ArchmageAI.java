@@ -41,9 +41,9 @@ public class ArchmageAI extends AdvancedCombatAI {
    @Override
    protected List<OffensiveSpell> getOffensiveSpells() {
       List<OffensiveSpell> _offensiveSpells = new ArrayList<>();
-      _offensiveSpells.add(new OffensiveSpell(1230, 1));
-      _offensiveSpells.add(new OffensiveSpell(1339, 2));
-      _offensiveSpells.add(new OffensiveSpell(1169, 3));
+      _offensiveSpells.add(new OffensiveSpell(1230, 1)); // Prominence
+      _offensiveSpells.add(new OffensiveSpell(1339, 2)); // Fire Vortex
+      _offensiveSpells.add(new OffensiveSpell(1169, 3)); // Curse Fear
       return _offensiveSpells;
    }
 
@@ -55,10 +55,10 @@ public class ArchmageAI extends AdvancedCombatAI {
    @Override
    protected List<SupportSpell> getSelfSupportSpells() {
       List<SupportSpell> _selfSupportSpells = new ArrayList<>();
-      _selfSupportSpells.add(new SupportSpell(337, 2));
-      _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1));
-      _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1));
-      _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1));
+      _selfSupportSpells.add(new SupportSpell(337, 2)); // Arcane Power
+      _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1)); // Greater Healing Potion
+      _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1)); // CP Gauge Potion
+      _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1)); // Nectar
       return _selfSupportSpells;
    }
 }

@@ -41,11 +41,11 @@ public class MysticMuseAI extends AdvancedCombatAI {
    @Override
    protected List<OffensiveSpell> getOffensiveSpells() {
       List<OffensiveSpell> _offensiveSpells = new ArrayList<>();
-      _offensiveSpells.add(new OffensiveSpell(1235, 1));
-      _offensiveSpells.add(new OffensiveSpell(1340, 2));
-      _offensiveSpells.add(new OffensiveSpell(1342, 3));
-      _offensiveSpells.add(new OffensiveSpell(1265, 4));
-      _offensiveSpells.add(new OffensiveSpell(1169, 5));
+      _offensiveSpells.add(new OffensiveSpell(1235, 1)); // Hydro Blast
+      _offensiveSpells.add(new OffensiveSpell(1340, 2)); // Ice Vortex
+      _offensiveSpells.add(new OffensiveSpell(1342, 3)); // Light Vortex
+      _offensiveSpells.add(new OffensiveSpell(1265, 4)); // Solar Flare
+      _offensiveSpells.add(new OffensiveSpell(1169, 5)); // Curse Fear
       return _offensiveSpells;
    }
 
@@ -57,10 +57,10 @@ public class MysticMuseAI extends AdvancedCombatAI {
    @Override
    protected List<SupportSpell> getSelfSupportSpells() {
       List<SupportSpell> _selfSupportSpells = new ArrayList<>();
-      _selfSupportSpells.add(new SupportSpell(337, 2));
-      _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1));
-      _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1));
-      _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1));
+      _selfSupportSpells.add(new SupportSpell(337, 2)); // Arcane Power
+      _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1)); // Greater Healing Potion
+      _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1)); // CP Gauge Potion
+      _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1)); // Nectar
       return _selfSupportSpells;
    }
 }

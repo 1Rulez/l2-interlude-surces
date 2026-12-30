@@ -47,25 +47,25 @@ public class DuelistAI extends AdvancedCombatAI implements IConsumableSpender {
    @Override
    protected List<OffensiveSpell> getOffensiveSpells() {
       List<OffensiveSpell> _offensiveSpells = new ArrayList<>();
-      _offensiveSpells.add(new OffensiveSpell(345, 2));
-      _offensiveSpells.add(new OffensiveSpell(261, 1));
-      _offensiveSpells.add(new OffensiveSpell(5, 3));
-      _offensiveSpells.add(new OffensiveSpell(6, 4));
-      _offensiveSpells.add(new OffensiveSpell(1, 5));
+      _offensiveSpells.add(new OffensiveSpell(345, 2)); // Sonic Rage
+      _offensiveSpells.add(new OffensiveSpell(261, 1)); // Triple Sonic Slash
+      _offensiveSpells.add(new OffensiveSpell(5, 3)); // Double Sonic Slash
+      _offensiveSpells.add(new OffensiveSpell(6, 4)); // Sonic Blaster
+      _offensiveSpells.add(new OffensiveSpell(1, 5)); // Triple Slash
       return _offensiveSpells;
    }
 
    @Override
    protected List<SupportSpell> getSelfSupportSpells() {
       List<SupportSpell> _selfSupportSpells = new ArrayList<>();
-      _selfSupportSpells.add(new SupportSpell(78, 1));
-      _selfSupportSpells.add(new SupportSpell(297, 2));
-      _selfSupportSpells.add(new SupportSpell(442, SpellUsageCondition.LESSHPPERCENT, 30, 3));
-      _selfSupportSpells.add(new SupportSpell(121, SpellUsageCondition.LESSHPPERCENT, 25, 1));
-      _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1));
-      _selfSupportSpells.add(new SupportSpell(440, SpellUsageCondition.MISSINGCP, 1000, 3));
-      _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1));
-      _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1));
+      _selfSupportSpells.add(new SupportSpell(78, 1)); // War Cry
+      _selfSupportSpells.add(new SupportSpell(297, 2)); // Duelist Spirit
+      _selfSupportSpells.add(new SupportSpell(442, SpellUsageCondition.LESSHPPERCENT, 30, 3)); // Sonic Barrier
+      _selfSupportSpells.add(new SupportSpell(121, SpellUsageCondition.LESSHPPERCENT, 25, 1)); // Battle Roar
+      _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1)); // Greater Healing Potion
+      _selfSupportSpells.add(new SupportSpell(440, SpellUsageCondition.MISSINGCP, 1000, 3)); // Braveheart
+      _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1)); // CP Gauge Potion
+      _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1)); // Nectar
       return _selfSupportSpells;
    }
 

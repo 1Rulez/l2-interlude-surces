@@ -41,12 +41,12 @@ public class StormScreamerAI extends AdvancedCombatAI {
    @Override
    protected List<OffensiveSpell> getOffensiveSpells() {
       List<OffensiveSpell> _offensiveSpells = new ArrayList<>();
-      _offensiveSpells.add(new OffensiveSpell(1239, 1));
-      _offensiveSpells.add(new OffensiveSpell(1267, 2));
-      _offensiveSpells.add(new OffensiveSpell(1341, 3));
-      _offensiveSpells.add(new OffensiveSpell(1343, 4));
-      _offensiveSpells.add(new OffensiveSpell(1234, 5));
-      _offensiveSpells.add(new OffensiveSpell(1169, 6));
+      _offensiveSpells.add(new OffensiveSpell(1239, 1)); // Hurricane
+      _offensiveSpells.add(new OffensiveSpell(1267, 2)); // Shadow Flare
+      _offensiveSpells.add(new OffensiveSpell(1341, 3)); // Wind Vortex
+      _offensiveSpells.add(new OffensiveSpell(1343, 4)); // Dark Vortex
+      _offensiveSpells.add(new OffensiveSpell(1234, 5)); // Vampiric Claw
+      _offensiveSpells.add(new OffensiveSpell(1169, 6)); // Curse Fear
       return _offensiveSpells;
    }
 
@@ -58,10 +58,10 @@ public class StormScreamerAI extends AdvancedCombatAI {
    @Override
    protected List<SupportSpell> getSelfSupportSpells() {
       List<SupportSpell> _selfSupportSpells = new ArrayList<>();
-      _selfSupportSpells.add(new SupportSpell(337, 2));
-      _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1));
-      _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1));
-      _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1));
+      _selfSupportSpells.add(new SupportSpell(337, 2)); // Arcane Power
+      _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1)); // Greater Healing Potion
+      _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1)); // CP Gauge Potion
+      _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1)); // Nectar
       return _selfSupportSpells;
    }
 }

@@ -41,12 +41,12 @@ public class AdventurerAI extends AdvancedCombatAI {
    @Override
    protected List<OffensiveSpell> getOffensiveSpells() {
       List<OffensiveSpell> _offensiveSpells = new ArrayList<>();
-      _offensiveSpells.add(new OffensiveSpell(344, 1));
-      _offensiveSpells.add(new OffensiveSpell(358, 2));
-      _offensiveSpells.add(new OffensiveSpell(263, 3));
-      _offensiveSpells.add(new OffensiveSpell(409, 4));
-      _offensiveSpells.add(new OffensiveSpell(12, 5));
-      _offensiveSpells.add(new OffensiveSpell(11, 6));
+      _offensiveSpells.add(new OffensiveSpell(344, 1)); // Lethal Blow
+      _offensiveSpells.add(new OffensiveSpell(358, 2)); // Bluff
+      _offensiveSpells.add(new OffensiveSpell(263, 3)); // Deadly Blow
+      _offensiveSpells.add(new OffensiveSpell(409, 4)); // Critical Blow
+      _offensiveSpells.add(new OffensiveSpell(12, 5)); // Switch
+      _offensiveSpells.add(new OffensiveSpell(11, 6)); // Trick
       return _offensiveSpells;
    }
 
@@ -58,11 +58,11 @@ public class AdventurerAI extends AdvancedCombatAI {
    @Override
    protected List<SupportSpell> getSelfSupportSpells() {
       List<SupportSpell> _selfSupportSpells = new ArrayList<>();
-      _selfSupportSpells.add(new SupportSpell(445, 1));
-      _selfSupportSpells.add(new SupportSpell(111, SpellUsageCondition.LESSHPPERCENT, 75, 1));
-      _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1));
-      _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1));
-      _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1));
+      _selfSupportSpells.add(new SupportSpell(445, 1)); // Mirage
+      _selfSupportSpells.add(new SupportSpell(111, SpellUsageCondition.LESSHPPERCENT, 75, 1)); // Ultimate Evasion
+      _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1)); // Greater Healing Potion
+      _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1)); // CP Gauge Potion
+      _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1)); // Nectar
       return _selfSupportSpells;
    }
 }

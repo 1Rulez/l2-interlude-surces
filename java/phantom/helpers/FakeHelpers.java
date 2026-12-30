@@ -56,6 +56,7 @@ import phantom.ai.classes.MysticMuseAI;
 import phantom.ai.classes.PhoenixKnightAI;
 import phantom.ai.classes.HellKnightAI;
 import phantom.ai.classes.EvasTemplarAI;
+import phantom.ai.classes.FortuneSeekerAI;
 import phantom.ai.classes.SaggitariusAI;
 import phantom.ai.classes.SoultakerAI;
 import phantom.ai.classes.StormScreamerAI;
@@ -862,6 +863,7 @@ public class FakeHelpers {
             itemIds = Arrays.asList(getRandomDualSword());
             break;
          case DREADNOUGHT:
+         case FORTUNE_SEEKER:
             itemIds = Arrays.asList(getRandomSpear());
             break;
          case PHOENIX_KNIGHT:
@@ -879,7 +881,6 @@ public class FakeHelpers {
             itemIds = Arrays.asList(getRandomBigSword());
             break;
          case MAESTRO:
-         case FORTUNE_SEEKER:
             itemIds = Arrays.asList(getRandomSword(), getRandomShield());
             break;
          case SAGGITARIUS:
@@ -1118,9 +1119,10 @@ public class FakeHelpers {
       classes.add(ClassId.PHOENIX_KNIGHT);
       classes.add(ClassId.HELL_KNIGHT);
       classes.add(ClassId.EVAS_TEMPLAR);
+      classes.add(ClassId.FORTUNE_SEEKER);
        return classes;
    }
-
+   
    public static List<ClassId> getThirdClasses() {
       List<ClassId> classes = new ArrayList<>();
       classes.add(ClassId.SAGGITARIUS);
@@ -1141,6 +1143,7 @@ public class FakeHelpers {
       classes.add(ClassId.PHOENIX_KNIGHT);
       classes.add(ClassId.HELL_KNIGHT);
       classes.add(ClassId.EVAS_TEMPLAR);
+      classes.add(ClassId.FORTUNE_SEEKER);
        return classes;
    }
 
@@ -1167,9 +1170,10 @@ public class FakeHelpers {
       classes.add(ClassId.GRAND_KHAVATARI);
       classes.add(ClassId.DUELIST);
       classes.add(ClassId.TITAN);
+      classes.add(ClassId.FORTUNE_SEEKER);
       return classes;
    }
-
+   
    public static List<ClassId> getDaggerThirdClasses() {
       List<ClassId> classes = new ArrayList<>();
       classes.add(ClassId.ADVENTURER);
@@ -1290,6 +1294,7 @@ public class FakeHelpers {
       ais.put(ClassId.PHOENIX_KNIGHT, PhoenixKnightAI.class);
       ais.put(ClassId.HELL_KNIGHT, HellKnightAI.class);
       ais.put(ClassId.EVAS_TEMPLAR, EvasTemplarAI.class);
+      ais.put(ClassId.FORTUNE_SEEKER, FortuneSeekerAI.class);
        return ais;
    }
 
@@ -2838,6 +2843,7 @@ public class FakeHelpers {
          case GHOST_HUNTER:
             return FakePlayerConfig.LIST_FAKE_OLYMPIAD_DAGGER;
          case DREADNOUGHT:
+         case FORTUNE_SEEKER:
             return FakePlayerConfig.LIST_FAKE_OLYMPIAD_SPEAR;
          case TITAN:
             return FakePlayerConfig.LIST_FAKE_OLYMPIAD_BIG_SWORD;
@@ -2880,6 +2886,7 @@ public class FakeHelpers {
          case GHOST_HUNTER:
             return FakePlayerConfig.LIST_FAKE_DAGGER;
          case DREADNOUGHT:
+         case FORTUNE_SEEKER:
             return FakePlayerConfig.LIST_FAKE_SPEAR;
          case TITAN:
             return FakePlayerConfig.LIST_FAKE_BIG_SWORD;
@@ -3065,9 +3072,9 @@ public class FakeHelpers {
          case SHILLIEN_KNIGHT:
          case SHILLIEN_TEMPLAR:
          case MAESTRO:
-         case FORTUNE_SEEKER:
             return type == WeaponType.SWORD || type == WeaponType.BLUNT;
          case DREADNOUGHT:
+         case FORTUNE_SEEKER:
             return type == WeaponType.POLE;
          case TITAN:
             return type == WeaponType.BIGSWORD || type == WeaponType.BIGBLUNT;
@@ -3137,7 +3144,6 @@ public class FakeHelpers {
          case SHILLIEN_KNIGHT:
          case SHILLIEN_TEMPLAR:
          case MAESTRO:
-         case FORTUNE_SEEKER:
          case CARDINAL:
          case HIEROPHANT:
          case DOOMCRYER:

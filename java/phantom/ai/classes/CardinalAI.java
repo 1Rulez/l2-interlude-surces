@@ -43,7 +43,7 @@ public class CardinalAI extends AdvancedCombatAI implements IHealer {
    protected List<OffensiveSpell> getOffensiveSpells() {
       List<OffensiveSpell> spells = new ArrayList<>();
       spells.add(new OffensiveSpell(1398, 1)); // Mana Burn (used on bosses only by PartyFollowerAI)
-      spells.add(new OffensiveSpell(1394, 2));
+      spells.add(new OffensiveSpell(1394, 2)); // Trance
       return spells;
    }
 
@@ -59,9 +59,9 @@ public class CardinalAI extends AdvancedCombatAI implements IHealer {
    @Override
    protected List<SupportSpell> getSelfSupportSpells() {
       List<SupportSpell> _selfSupportSpells = new ArrayList<>();
-      _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1));
-      _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1));
-      _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1));
+      _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1)); // Greater Healing Potion
+      _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1)); // CP Gauge Potion
+      _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1)); // Nectar
       _selfSupportSpells.add(new SupportSpell(1409, SpellUsageCondition.NONE, 0, 2));  // Cleanse
       return _selfSupportSpells;
    }

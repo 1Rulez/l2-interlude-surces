@@ -46,9 +46,9 @@ public class EvasTemplarAI extends AdvancedCombatAI {
     @Override
     protected List<OffensiveSpell> getOffensiveSpells() {
         List<OffensiveSpell> _offensiveSpells = new ArrayList<>();
-        _offensiveSpells.add(new OffensiveSpell(400, 1));
-        _offensiveSpells.add(new OffensiveSpell(352, 2));
-        _offensiveSpells.add(new OffensiveSpell(402, 3));
+        _offensiveSpells.add(new OffensiveSpell(400, 1)); // Tribunal
+        _offensiveSpells.add(new OffensiveSpell(352, 2)); // Shield Bash
+        _offensiveSpells.add(new OffensiveSpell(402, 3)); // Arrest
 
         return _offensiveSpells;
     }
@@ -56,17 +56,17 @@ public class EvasTemplarAI extends AdvancedCombatAI {
     @Override
     public List<SupportSpell> getSelfSupportSpells() {
         List<SupportSpell> _selfSupportSpells = new ArrayList<>();
-        _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1));
-        _selfSupportSpells.add(new SupportSpell(368, SpellUsageCondition.LESSHPPERCENT, 30, 1));
-        _selfSupportSpells.add(new SupportSpell(341, SpellUsageCondition.LESSHPPERCENT, 30, 2));
-        _selfSupportSpells.add(new SupportSpell(110, SpellUsageCondition.LESSHPPERCENT, 60, 1));
-        _selfSupportSpells.add(new SupportSpell(288, 6));
-        _selfSupportSpells.add(new SupportSpell(123, 5));
-        _selfSupportSpells.add(new SupportSpell(112, 4));
-        _selfSupportSpells.add(new SupportSpell(335, 3));
-        _selfSupportSpells.add(new SupportSpell(351, 2));
-        _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1));
-        _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1));
+        _selfSupportSpells.add(new SupportSpell(2037, SpellUsageCondition.LESSHPPERCENT, 85, 1)); // Greater Healing Potion
+        _selfSupportSpells.add(new SupportSpell(368, SpellUsageCondition.LESSHPPERCENT, 30, 1)); // Vengeance
+        _selfSupportSpells.add(new SupportSpell(341, SpellUsageCondition.LESSHPPERCENT, 30, 2)); // Touch of Life
+        _selfSupportSpells.add(new SupportSpell(110, SpellUsageCondition.LESSHPPERCENT, 60, 1)); // Ultimate Defense
+        _selfSupportSpells.add(new SupportSpell(288, 6)); // Guard Stance
+        _selfSupportSpells.add(new SupportSpell(123, 5)); // Spirit Barrier
+        _selfSupportSpells.add(new SupportSpell(112, 4)); // Deflect Arrow
+        _selfSupportSpells.add(new SupportSpell(335, 3)); // Fortitude
+        _selfSupportSpells.add(new SupportSpell(351, 2)); // Magical Mirror
+        _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1)); // CP Gauge Potion
+        _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1)); // Nectar
         return _selfSupportSpells;
     }
 
