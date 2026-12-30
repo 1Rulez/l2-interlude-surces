@@ -39,6 +39,9 @@ public interface IHealer {
    }
 
    default void tryHealingTarget(FakePlayer player) {
+      if (player.isInOlympiadMode()) {
+         player.setTarget(player);
+      }
       if (player.getTarget() != null && player.getTarget() instanceof Creature) {
          Creature target = player.isInOlympiadMode() ? player : (Creature)player.getTarget();
          if (player.getFakeAi() instanceof CombatAI) {

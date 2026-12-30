@@ -102,6 +102,7 @@ public class CardinalAI extends AdvancedCombatAI implements IHealer {
       _selfSupportSpells.add(new SupportSpell(2166, SpellUsageCondition.MISSINGCP, 500, 1)); // CP Gauge Potion
       _selfSupportSpells.add(new SupportSpell(2005, SpellUsageCondition.MISSINGMP, 2000, 1)); // Nectar
       _selfSupportSpells.add(new SupportSpell(1409, SpellUsageCondition.NONE, 0, 2));  // Cleanse
+      _selfSupportSpells.add(new SupportSpell(1401, SpellUsageCondition.LESSHPPERCENT, 70, 1)); // Major Heal (self)
       return _selfSupportSpells;
    }
 }
